@@ -71,7 +71,7 @@
         section: "Class C",
         academicSession: "GMIU-2026-27 (ODD)",
         academicYear: "2026–2027",
-        enrollmentNumber: "",
+        enrollmentNumber: "240905091010",
         email: "",
         hasCustomPhoto: false
       },
@@ -79,15 +79,24 @@
         1: {
           id: 1,
           pageFile: "ala1.html",
-          title: "Cloud Service Deployment",
+          title: "Cloud Service Deployment – ExamCloud",
           officialBrief:
             "In this activity, each student will create and deploy a basic web application using a cloud platform to understand real-world cloud computing concepts. They will configure compute services (such as virtual machines or app services) and storage services (such as cloud storage or databases), and demonstrate successful application hosting. The implementation should showcase deployment, accessibility over the internet, and basic resource management. Students will submit the source code, deployment details, and a screenshot of the running application, and upload them on the GMIU portal.",
           maxMarks: 10,
           startDate: "2026-08-16",
           endDate: "2026-11-30",
-          technologiesList: [],
-          deploymentUrl: "",
-          sourceCodeUrl: "",
+          technologiesList: [
+            "Python 3.11.9",
+            "Flask 3.1.1",
+            "SQLAlchemy 2.0.41",
+            "Neon PostgreSQL",
+            "Render PaaS",
+            "Gunicorn 23.0.0",
+            "Bootstrap 5.3.3",
+            "GitHub CI/CD"
+          ],
+          deploymentUrl: "https://examcloud-015s.onrender.com/",
+          sourceCodeUrl: "https://github.com/vaibhav997919/ExamCloud.git",
           reportMode: "none",
           reportFileName: "",
           reportFileSize: 0,
@@ -95,7 +104,30 @@
           diagramFileName: "",
           screenshots: [],
           resultImages: [],
-          content: {}
+          content: {
+            overview:
+              "ExamCloud is a cloud-hosted online examination web application developed with Python, Flask, SQLAlchemy, and Neon Serverless PostgreSQL, and deployed as a managed web service on Render PaaS using Gunicorn (Faculty Guide: Prof. Dhaval Chandarana).\n\nIt provides distinct Student and Administrator role-based portals. Students can discover published assessments, take timed multiple-choice examinations with real-time answer auto-saving, resume interrupted active attempts, and review question-by-question solutions post-submission. Administrators can create, edit, publish/unpublish, and delete examinations and MCQ questions, monitor live analytics, reset student attempts for retakes, and export result records to CSV.",
+            introduction:
+              "Traditional paper-based or locally hosted classroom quizzes require manual paper printing, physical attendance, and manual grading, making timely feedback and centralized record keeping difficult. Conversely, running a Flask web application purely on localhost prevents remote students and faculty from accessing assessments over the public internet and risks losing local database files.\n\nExamCloud resolves these limitations by adopting a cloud-native separation of concerns: stateless application compute is hosted on a public HTTPS URL via Render PaaS, while persistent relational records are stored over SSL in Neon Serverless PostgreSQL, with automatic SQLite (instance/examcloud.db) fallback for zero-configuration local development.",
+            problemStatement:
+              "Classroom assessments conducted on paper or local developer machines suffer from four core operational gaps:\n• Accessibility Barrier: Localhost servers cannot be accessed remotely by students or faculty evaluators across browsers.\n• Ephemeral Persistence Risk: Storing records in local container filesystems causes data loss across server restarts or redeployments.\n• Integrity & Timing Gaps: Client-only timers and unguarded APIs risk leaking correct answers or allowing unauthorized late/duplicate submissions.\n• Manual Administrative Overhead: Faculty need centralized creation of MCQs, automated grading, attempt resets, and downloadable CSV reporting.",
+            aimObjectives:
+              "• Design and implement a responsive single-page examination portal supporting distinct Student and Administrator roles.\n• Enable administrators to perform full lifecycle management (create, edit, publish/unpublish, delete) for examinations and MCQ questions.\n• Enable students to self-register, authenticate, search published exams, inspect pre-exam rules, take timed tests, and review scores.\n• Provide real-time answer auto-saving, question flagging, answer clearing, and deterministic session resumption across page reloads.\n• Enforce server-side scoring (40% pass threshold), UTC deadline validation (with a 30-second network grace window), and post-submission answer review.\n• Deploy the application cleanly to Render PaaS connected to GitHub and Neon Serverless PostgreSQL with a live /health verification endpoint.",
+            technologies:
+              "• Frontend: HTML5, CSS3, Bootstrap 5.3.3, DM Sans typography, and Vanilla JavaScript (single-page dashboard, modals, countdown timer, keyboard shortcuts, and client-side CSV export).\n• Backend Framework: Python 3.11.9 and Flask 3.1.1 (HTTP routing, session management, RBAC decorators, and server-side scoring).\n• ORM & Database Driver: Flask-SQLAlchemy 3.1.1, SQLAlchemy 2.0.41, and psycopg[binary] 3.2.13 (psycopg3 PostgreSQL driver).\n• WSGI Server: Gunicorn 23.0.0 running on Render Linux containers (Procfile: web: gunicorn app:app).\n• Cloud PaaS & Persistence: Render Web Service (Free Tier HTTPS, automated Git push deploys, /health checks) + Neon Serverless PostgreSQL (examcloud production branch with ?sslmode=require).\n• Local Dev Fallback & VCS: SQLite (sqlite:///examcloud.db) when DATABASE_URL is unset, managed under Git & GitHub (vaibhav997919/ExamCloud).",
+            architecture:
+              "ExamCloud implements a three-tier cloud architecture separating presentation, application logic, and managed relational persistence over HTTPS JSON APIs:\n\n1. Presentation Layer: Single-page frontend (templates/index.html) serving student and admin views with Bootstrap 5.3.3, keyboard navigation (ArrowLeft/ArrowRight, 1–4, A–D), and XSS-safe DOM rendering.\n2. Application Tier (Render + Gunicorn -> Flask): 22 RESTful endpoints guarded by @login_required and @admin_required decorators. On startup, app.py initializes missing tables via db.create_all() and runs an IntegrityError-safe seed_data() routine.\n3. Data Persistence Tier (Neon PostgreSQL / SQLite): Five normalized relational tables — User (1) --< (N) Attempt (1) --< (N) Answer (N) >-- (1) Question (N) >-- (1) Exam — configured with pool_pre_ping=True and pool_recycle=300 for Neon serverless sleep/wake resilience.",
+            methodology:
+              "• Environment & Dialect Normalization: load_local_env() reads .env via os.environ.setdefault() without overriding Render variables; DATABASE_URL strips accidental quotes and normalizes postgres:// and postgresql:// to postgresql+psycopg:// for psycopg 3.\n• Security & Session Hardening: Passwords are salted and hashed with PBKDF2 (werkzeug.security.generate_password_hash). Session cookies enforce HttpOnly=True, SameSite='Lax', and Secure=True when COOKIE_SECURE=true. User and DB strings pass through escapeHtml() before DOM insertion.\n• Timed Exam Engine: POST /api/exams/<id>/start resumes active unsubmitted attempts with saved_answers and shuffles questions deterministically via random.Random(attempt.id) without exposing correct_option. Answers auto-save via POST /api/attempts/<id>/save, and submit_attempt() validates started_at + duration_minutes + 30s grace before scoring on the server.",
+            stepByStep:
+              "1. Local Development Setup: Created virtual environment (`python -m venv venv`), installed pinned dependencies (`requirements.txt`), and verified local execution on `http://127.0.0.1:5000` backed by `instance/examcloud.db`.\n2. GitHub Repository Setup: Initialized Git on `main`, configured `.gitignore` to exclude `.env`, `venv/`, `instance/`, and `*.db`, and pushed source code to `https://github.com/vaibhav997919/ExamCloud.git`.\n3. Neon Serverless PostgreSQL Provisioning: Created the `examcloud` Neon project (`production` branch) and retrieved the SSL connection string (`?sslmode=require`).\n4. Render Web Service Configuration: Linked `vaibhav997919/ExamCloud` (`main` branch) with build command `pip install -r requirements.txt`, start command `gunicorn app:app`, health check `/health`, and environment variables (`DATABASE_URL`, `SECRET_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `COOKIE_SECURE=true`).\n5. Deployment Troubleshooting & Fixes: Resolved Windows PowerShell script policy locally, pinned Python 3.11.9 in `.python-version` with `psycopg[binary]==3.2.13` (commit `cfbccd5`), and rewrote SQLAlchemy URL schemes to `postgresql+psycopg://` (commit `da5145c`).",
+            testingResults:
+              "All backend endpoints and end-to-end workflows were verified via an automated test suite (TC-01 through TC-12, all passing with exit code 0) against an isolated SQLite database, followed by live verification on Render + Neon:\n• TC-01 & TC-02: GET / returns 200; GET /health executes `SELECT 1` and returns `{\"status\": \"ok\", \"database\": \"connected\"}`; seeded 'Cloud Computing Fundamentals' demo exam (5 MCQs, 10 min) loads cleanly.\n• TC-03 & TC-04: Student registration creates session (200) and rejects duplicate email (409); student calls to admin routes return 403.\n• TC-05 & TC-06: Start, auto-save, clear, and resume preserve saved answers and deterministic question order; pre-submit `/review` returns 400 with zero `correct_option` leakage.\n• TC-07 to TC-09: 5/5 server scoring returns 100.0% (`passed=True`); duplicate submit returns 409; cross-student review returns 403; expired submissions past 30s grace close with `score=0` and HTTP 408.\n• TC-10 to TC-12: Admin exam/MCQ CRUD, student directory averages, attempt reset for retake, CSV export (`examcloud_results.csv`), and profile/password updates all verified.",
+            conclusion:
+              "ExamCloud successfully demonstrates designing, securing, testing, and deploying a full-stack relational web application on modern cloud PaaS and serverless database infrastructure. By combining GitHub continuous deployment, Render Web Services, and Neon Serverless PostgreSQL, the system delivers reliable remote assessments, automated server-side evaluation, and persistent administrative reporting.\n\nFuture enhancements identified include CSRF token middleware, API rate limiting, Alembic/Flask-Migrate schema migrations, bulk MCQ import via CSV/JSON, negative marking rules, and rich-text/image-supported questions.",
+            references:
+              "1. ExamCloud Live Deployment: https://examcloud-015s.onrender.com/\n2. ExamCloud GitHub Repository: https://github.com/vaibhav997919/ExamCloud.git\n3. Render Documentation — Deploying Python & Flask Web Services with Gunicorn\n4. Neon Documentation — Serverless PostgreSQL SSL Connection & Pooling Best Practices\n5. Flask 3.1.1, Flask-SQLAlchemy 3.1.1, SQLAlchemy 2.0.41, and psycopg 3.2.13 Documentation\n6. Bootstrap 5.3.3 Frontend Framework Documentation"
+          }
         },
         2: {
           id: 2,
@@ -121,13 +153,22 @@
         3: {
           id: 3,
           pageFile: "ala3.html",
-          title: "Cloud Security Analysis (Review Activity)",
+          title: "Cloud Security Analysis (Review Paper)",
           officialBrief:
             "In this activity each student will prepare a review paper on the security features of a cloud platform to understand critical aspects of cloud security. They will analyze components such as Identity and Access Management (IAM), encryption techniques, and data protection mechanisms implemented by the platform. The study should include comparative analysis, real-world scenarios, and best practices for securing cloud environments. Students will submit a detailed report or research paper along with proper references, and upload it on the GMIU portal.",
           maxMarks: 10,
           startDate: "2026-08-16",
           endDate: "2026-11-30",
-          technologiesList: [],
+          technologiesList: [
+            "AWS IAM & KMS",
+            "Azure Entra ID & PIM",
+            "GCP IAM & VPC-SC",
+            "FIPS 140-3 HSM & PQC",
+            "Confidential TEEs (SEV-SNP/TDX)",
+            "OIDC Workload Federation",
+            "OPA Rego & Terraform",
+            "MITRE ATT&CK Cloud"
+          ],
           deploymentUrl: "",
           sourceCodeUrl: "",
           reportMode: "none",
@@ -137,7 +178,30 @@
           diagramFileName: "",
           screenshots: [],
           resultImages: [],
-          content: {}
+          content: {
+            overview:
+              "A 34-page IEEE-style comprehensive review monograph titled \"A Comprehensive Comparative Review of Hyperscale Cloud Security Architectures: Identity & Access Management, Cryptographic Engineering, Data Governance, and Zero-Trust Resilience Across AWS, Microsoft Azure, and Google Cloud Platform.\"\n\nThe paper delivers a symmetric three-way architectural evaluation across Shared Responsibility and Shared Fate trust boundaries, deterministic multi-boundary IAM policy evaluation engines, envelope encryption, FIPS 140-3 Level 3 HSMs, external key custody (XKS, DKE, Cloud EKM), hardware-attested Confidential Computing (AMD SEV-SNP, Intel TDX, AWS Nitro Enclaves), NIST Post-Quantum Cryptography (ML-KEM/ML-DSA), service-plane data exfiltration perimeters (VPC-SC, PrivateLink/RCP, Azure NSP), microVM/container isolation, CSPM/SIEM/SOAR automation, and 9 real-world forensic case studies mapped to the MITRE ATT&CK Cloud Matrix.",
+            introduction:
+              "Enterprise computing has shifted from static on-premises data centers guarded by hardware perimeter firewalls to globally distributed, API-driven hyperscale clouds (AWS, Microsoft Azure, and GCP). Because every VM, bucket, database, and encryption key is exposed via global HTTPS control-plane APIs, physical network topology no longer provides meaningful isolation; instead, Identity, Cryptographic Attestation, and Fine-Grained Policy Enforcement constitute the primary security boundary.\n\nEmpirical telemetry from CSA, Verizon DBIR, and MITRE confirms that hypervisors and physical data centers exhibit high resilience, while over 80% of public cloud breaches stem from customer-side control-plane misconfigurations, excessive IAM entitlements, static credential leakage, SSRF metadata abuse, cloud ransomware, and supply-chain compromise.",
+            problemStatement:
+              "Single-cloud vendor whitepapers and superficial feature checklists leave five critical engineering questions unanswered:\n• Authorization Precedence & Escalation: How do AWS, Azure, and GCP prevent indirect privilege escalation across multi-account/multi-project estates?\n• Cryptographic Sovereignty: How do envelope encryption, HSMs, external key custody, TEEs, and PQC protect data from external attackers, malicious insiders, and compelled disclosure?\n• The API Exfiltration Bypass Gap: Why do traditional VPC firewalls (Security Groups/NSGs) fail to stop an attacker with stolen credentials from copying buckets to an external project via global HTTPS endpoints?\n• Operationalization & Forensics: How do native primitives break real-world MITRE ATT&CK kill-chains and reconcile with CIS, NIST CSF 2.0, GDPR, India DPDP Act 2023, HIPAA, and PCI-DSS 4.0.1?",
+            aimObjectives:
+              "• RQ1 (Authorization Semantics): Formalize universal multi-boundary IAM policy evaluation D(r) and compare AWS SCP/RCP/Zelkova, Azure Entra ID Conditional Access/PIM, and GCP Org/Deny/PAB policies.\n• RQ2 (Cryptographic Sovereignty): Analyze two-tier AES-256-GCM envelope encryption, Local DEK Caching, FIPS 140-3 Level 3 HSMs, external key managers (XKS/DKE/EKM), Confidential Computing remote attestation, and NIST FIPS 203/204 PQC transitions.\n• RQ3 (Exfiltration Containment): Contrast GCP VPC Service Controls, AWS PrivateLink + Endpoint Policies + RCPs, and Azure Private Link + Network Security Perimeter.\n• RQ4 (Empirical Threat Mitigation): Reconstruct 9 canonical cloud incidents and map defenses to MITRE ATT&CK Cloud tactics.\n• RQ5 (Enterprise Operationalization): Deliver production JSON/CEL/OPA Rego/Terraform/SIEM artifacts, a 25-control hardening checklist, and a 4-level Zero Trust maturity rubric.",
+            technologies:
+              "Appendix A maps 30 security capabilities across AWS, Azure, and GCP:\n• Identity & Federation: AWS IAM Identity Center, Permissions Boundaries, Zelkova Access Analyzer; Microsoft Entra ID, Conditional Access, PIM, Entra Permissions Management; GCP Cloud Identity/BeyondCorp, IAM Deny/PAB, PAM, Workload Identity Federation.\n• Cryptography & Silicon Root of Trust: AWS Nitro System, KMS/CloudHSM/XKS, Nitro Enclaves, hybrid ML-KEM TLS (`aws-lc`); Azure Cerberus/Pluton, Key Vault Managed HSM/DKE, SEV-SNP/TDX & H100 Confidential GPUs, SymCrypt PQC; Google Titan Chip, Cloud KMS Autokey/EKM with Access Justification, Confidential Space, BoringSSL X25519+ML-KEM-768 & ALTS.\n• Data, Network & SecOps: S3 Block Public Access/Object Lock/Macie, VPC-SC/UBLA/Bucket Lock/Cloud DLP, Immutable Blob/Purview/NSP; Firecracker & gVisor sandboxes; SSM Session Manager/Azure Bastion/IAP; GuardDuty + Security Lake (OCSF), Defender + Sentinel (ASIM), SCC Enterprise + Google SecOps (UDM).",
+            architecture:
+              "The review synthesizes a layered Zero-Trust cloud security architecture spanning seven technical pillars:\n1. Plane Separation & Shared Fate: Isolating Control Plane, Data Plane, and Provider Management Plane actions across IaaS/CaaS/PaaS/FaaS/SaaS seams.\n2. Universal Multi-Boundary IAM PDP: AuthN verification followed by explicit-deny dominance, conjunctive organizational boundary intersection (B_set), and allow evaluation.\n3. Attested Envelope Encryption: Encrypting payloads locally with ephemeral 256-bit DEKs (CSPRNG 96-bit IV + Key Commitment), wrapping DEKs with HSM-resident KEKs, and releasing DEKs only upon hardware TEE PCR0/digest attestation.\n4. Service-Plane & Micro-Segmented Perimeters: Global Anycast WAF/DDoS + L7 IDS/IPS + Firecracker/gVisor microVMs + private VPC-SC/PrivateLink/NSP boundaries.\n5. Closed-Loop SecOps: Shift-left OPA Rego CI/CD gates, non-disableable/WORM audit logs, CSPM attack-path graphs, and <60s event-driven SOAR quarantine.",
+            methodology:
+              "The monograph follows a tri-source systematic synthesis methodology combining: (1) primary architectural whitepapers, formal verification publications (e.g., Backes et al. Zelkova SMT solver), and cryptographic specifications from AWS, Microsoft, and Google Cloud; (2) normative frameworks including NIST SP 800-53 Rev. 5, NIST SP 800-207, NIST CSF 2.0, NIST FIPS 140-3/203/204/205, ISO/IEC 27017/27018, CSA CCM v4, and CIS Foundations Benchmarks; and (3) 80 peer-reviewed papers and public forensic post-mortems.\n\nEach platform is evaluated across an 8-dimension qualitative maturity index, TCO/latency overhead profiles (local AES-NI ~0.02–0.10 ms vs. KMS unwrap ~5–20 ms vs. XKS/EKM ~25–90 ms vs. TEE ~2–8% memory overhead), and four industry vertical reference stacks (Banking/FinTech, Healthcare/Genomics, Enterprise Hybrid IT, High-Velocity SaaS).",
+            stepByStep:
+              "The paper operationalizes security into a 3-wave Zero-Trust Roadmap and 25-Control Hardening Blueprint:\n• Wave 1 — Foundational Preventive Guardrails (Days 1–30): Lock root/Global Admin accounts with hardware FIDO2 keys; centralize multi-region audit trails into WORM-locked vaults; enforce org-wide public storage lockout and default encryption; require IMDSv2 / metadata headers.\n• Wave 2 — Identity Modernization & Micro-Segmentation (Days 31–90): Eliminate static CI/CD and pod keys using OIDC Workload Identity Federation; enforce Entra ID PIM / GCP PAM for JIT elevation; deploy PrivateLink / Private Endpoints / VPC-SC; prune standing privileges via Access Analyzer / IAM Recommender.\n• Wave 3 — Cryptographic Sovereignty & Autonomous SecOps (Days 91–180): Roll out CMEK with auto-rotation and XKS/DKE/EKM kill-switches; isolate multi-party analytics in Confidential Computing enclaves; wire CSPM attack paths to automated SOAR containment playbooks, backed by Terraform HCL, OPA Rego, and Athena/KQL/Cloud Logging hunting queries.",
+            testingResults:
+              "Comparative evaluation & forensic validation across 9 case studies and 5 quantitative KPIs:\n• Platform Findings (8-Dimension Index): AWS leads in IAM policy granularity (9.5) and account isolation; Azure leads in unified workforce AuthN/PIM (9.5) and SecOps/SIEM (9.5); GCP leads in workload OIDC federation (9.6), cryptographic sovereignty/defaults (9.4–9.5), and native API exfiltration perimeters via VPC-SC (9.7).\n• Forensic Case Studies Mapped to MITRE ATT&CK (T1078.004, T1552.005, T1098, T1537, T1485/T1486): Demonstrated how IMDSv2 + VPC-SC blocks SSRF credential replay at T+0 (Capital One pattern), FIDO2 + PIM + WORM locks defeat admin ransomware, OIDC repository/branch claims neutralize <120s Git key harvesting, TEE attestation enables multi-party clean rooms, `sts:ExternalId`/PAB stops Confused Deputy leaks, Restricted PSS + Binary AuthZ prevents K8s escape, and VPC-SC + DLP + Confidential GPUs protect RAG/LLM pipelines.\n• Governance KPIs & Regulatory Crosswalk: Established quantitative risk scoring R_total with target KPIs (≥99% OIDC, <1% standing admins, <60s public bucket MTTR, 100% CMEK, <24h attack-path SLA) mapped to GDPR, India DPDP Act 2023, HIPAA, PCI-DSS v4.0.1, ISO/IEC 27017/27018, and SOC 2 Type II.",
+            conclusion:
+              "Modern cloud security has evolved from static network perimeters into a mathematically grounded, identity-first, hardware-attested engineering discipline. Architectural superiority is workload-dependent: AWS offers unmatched SMT-verified policy expressiveness (Zelkova) and multi-account blast-radius isolation; Microsoft Azure excels in unified Entra ID workforce identity and native JIT governance; and Google Cloud pioneers secure-by-default cryptography, internal ALTS mutual authentication, and declarative VPC Service Controls.\n\nKey open research challenges remain in cross-cloud IAM semantic equivalence, Non-Human Identity (NHI) sprawl (20:1 to 50:1 over humans), microarchitectural side channels on shared silicon, and Fully Homomorphic Encryption (FHE) latency—pointing toward ubiquitous Post-Quantum fabrics, Confidential AI, and Agentic Autonomous SecOps.",
+            references:
+              "Selected Core References (from 80 citations in the monograph):\n[1] P. Mell & T. Grance, NIST SP 800-145, 2011.\n[3] S. Rose et al., Zero Trust Architecture, NIST SP 800-207, 2020.\n[5] Cloud Security Alliance, Cloud Controls Matrix (CCM) v4.0.12 & Top Threats, 2024.\n[6] Verizon Business, 2025 Data Breach Investigations Report (DBIR), 2025.\n[14] J. Backes et al., 'Semantic-based Automated Reasoning for AWS Access Policies using SMT (Zelkova),' FMCAD, 2018.\n[18][24][75] NIST FIPS 140-3 (HSM), FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA).\n[22] Confidential Computing Consortium, Technical Analysis of Hardware-Based TEEs v1.3, 2023.\n[28] A. Agache et al., 'Firecracker: Lightweight virtualization for serverless applications,' USENIX NSDI, 2020.\n[32] M. Meli et al., 'How bad can it git? Secret leakage in public GitHub repositories,' NDSS, 2019.\n[33][34][35] NIST CSF 2.0 (2024), CIS Foundations Benchmarks (2025), ISO/IEC 27017 & 27018.\n[43] MITRE ATT&CK Matrix for Enterprise: Cloud v16, 2025.\n[48] T. Ristenpart et al., 'Hey, you, get off of my cloud,' ACM CCS, 2009.\n[55][56][57][46] EU GDPR, India DPDP Act 2023, HIPAA Security Rule, PCI-DSS v4.0.1."
+          }
         },
         4: {
           id: 4,
@@ -148,7 +212,16 @@
           maxMarks: 10,
           startDate: "2026-10-02",
           endDate: "2026-11-30",
-          technologiesList: [],
+          technologiesList: [
+            "AWS (Primary Benchmark)",
+            "Microsoft Azure",
+            "Google Cloud Platform",
+            "4x4 Risk Matrix (R01-R13)",
+            "NIST SP 800-30 & CSF 2.0",
+            "ISO/IEC 27001:2022",
+            "CIS Controls v8.1",
+            "GDPR / HIPAA / PCI DSS / SOC 2"
+          ],
           deploymentUrl: "",
           sourceCodeUrl: "",
           reportMode: "none",
@@ -158,7 +231,30 @@
           diagramFileName: "",
           screenshots: [],
           resultImages: [],
-          content: {}
+          content: {
+            overview:
+              "A 35-page analytical industry case study evaluating Service Level Agreements (SLAs), cloud risk governance, regulatory compliance frameworks, and documented operational incidents using Amazon Web Services (AWS) as the primary benchmark alongside Microsoft Azure and Google Cloud Platform (GCP).\n\nThe study extracts primary SLA schedules across compute, storage, database, networking, and support tiers; conducts a 4×4 qualitative risk assessment across 13 cloud security and availability risks (R01–R13); designs an 11-pillar defense-in-depth and disaster recovery blueprint; maps provider vs. customer duties across 7 compliance frameworks; investigates 4 landmark incidents (Capital One 2019, AWS us-east-1 2021, Azure Cosmos DB ChaosDB 2021, and GCP Service Control 2025); and concludes with an 8-dimension SLA Gap Analysis and a 4-phase implementation roadmap.",
+            introduction:
+              "Under the NIST SP 800-145 definition, cloud computing provides elastic, metered access across IaaS, PaaS, and SaaS models, enabling enterprises to shift CapEx to OpEx and scale globally. However, outsourcing physical infrastructure does not eliminate operational, security, or legal risk.\n\nService Level Agreements (SLAs) legally codify Monthly Uptime Percentages (MUP), performance commitments, architectural prerequisites, exclusions, and Service Credits. Crucially, Service Credits only offset future vendor invoices—never lost business revenue, reputational harm, or regulatory penalties—making rigorous risk management, multi-zone resilience, and compliance engineering indispensable.",
+            problemStatement:
+              "Organizations adopting public cloud services frequently encounter severe contractual and architectural blind spots:\n• Conditional Uptime Tiers: Headline 99.99%–99.999% SLAs silently degrade without HA—single-AZ EC2 drops to 99.5% (216 min/month downtime), Azure Standard HDD single VMs drop to 95% (36 hrs/month), and single-zone GCP Cloud SQL carries zero SLA.\n• Composite Availability Trap: Chaining serial services (e.g., 99.99% ELB × 99.95% Compute × 99.95% DB) lowers effective composite uptime to 99.89% (~47.5 min downtime/month).\n• Credit Caps & Claim Friction: Credits are never automatic, cap at 50% on GCP Cloud Storage/Cloud SQL Enterprise, and require manual claim filing within 30–60 days (or 2 AWS billing cycles).\n• Compliance & Outage Exposure: Customers often misinterpret provider ISO/SOC/PCI certifications as automatic application compliance, while global control-plane bugs can bypass regional isolation.",
+            aimObjectives:
+              "• Comparative SLA Benchmarking: Analyze official uptime commitments, credit tiers, claim windows, and exclusions across AWS, Azure, and GCP compute, storage, database, network, and support plans.\n• Risk Identification & 4×4 Scoring: Evaluate 13 major cloud risks (R01–R13) using a NIST SP 800-30 / ISO 27005 Likelihood × Impact matrix.\n• Defense-in-Depth & DR Analysis: Formulate 11 engineering and governance controls spanning Zero Trust IAM, FIDO2 MFA, CMK encryption, PrivateLink, 3-2-1-1-0 WORM backups, and multi-region DR.\n• Compliance Responsibility Mapping: Separate 'Security OF the Cloud' provider attestations from 'Security IN the Cloud' customer obligations across 7 standards.\n• Incident & Gap Synthesis: Reconstruct 4 real-world cloud breaches/outages to expose structural SLA gaps and deliver an actionable 4-phase hardening roadmap.",
+            technologies:
+              "Global Hyperscaler Comparison (Chapter 3 & Chapter 5):\n• Amazon Web Services (Primary Benchmark — 39 Regions, ~124 AZs): EC2 (99.99% Multi-AZ / 99.5% single-AZ), S3 Standard (99.9%), RDS Multi-AZ (99.95%), DynamoDB (99.99%–99.999% Global), ELB/TGW (99.99%–99.999%), Nitro, IAM/SCPs, KMS/CloudHSM, GuardDuty, Security Hub, CloudTrail.\n• Microsoft Azure (70+ Regions, 400+ DCs, Paired Regions): Azure VMs (99.99% AZs / 95% Standard HDD), Blob Storage (99.9%–99.99%), Azure SQL (99.99%–99.995%, geo-rep RPO <5s, RTO <30s), Cosmos DB (99.999% multi-region), VNet (99.99%), Entra ID, Key Vault, Defender for Cloud, Microsoft Sentinel.\n• Google Cloud Platform (43 Regions, 130 Zones, Global VPC & Fiber): Compute Engine (99.99% multi-zone / 99.9% standard single), Cloud Storage (99.95% multi-reg), Cloud SQL (99.95%–99.99% HA; single-zone no SLA), Cloud Spanner (99.999%), Cloud LB (99.99% Premium), Cloud IAM, Titan, VPC Service Controls, Cloud Armor, SCC.",
+            architecture:
+              "The report models five interconnected governance and resilience architectures:\n1. Cloud Computing Reference Architecture (NIST SP 800-145) & Shared Responsibility Model across On-Premises, IaaS, PaaS, and SaaS.\n2. End-to-End SLA Monitoring, Verification & Credit Claim Workflow (7 stages: Synthetic probes -> 5xx/latency detection -> Monthly Uptime calculation -> Exclusion & HA audit -> Filing within 30d/60d/2-cycle deadlines -> Provider validation -> SLA gap hardening).\n3. Enterprise Zero Trust & Defense-in-Depth Architecture (Device/FIDO2 posture -> DDoS/WAF -> IAM/IMDSv2/ABAC -> Segmented Public DMZ / Private App / Isolated DB subnets -> AES-256 CMK/WORM -> CloudTrail/SIEM/SOAR).\n4. NIST SP 800-61 Aligned Cloud Incident Response Lifecycle (Preparation, Detection & Analysis, Containment, Eradication, Recovery, Post-Incident Lessons Learned).\n5. Multi-Region Disaster Recovery Spectrum (Backup & Restore, Pilot Light, Warm Standby, and Multi-Site Active-Active calibrated to RPO/RTO targets).",
+            methodology:
+              "The case study applies a four-part analytical methodology grounded in primary vendor legal portals and international standards:\n1. Primary Legal SLA Extraction: Direct extraction of uptime tiers, service credit tables, claim deadlines, and exclusions without fabricated figures.\n2. Quantitative Availability & Credit Modeling: Evaluating Monthly Uptime % = [(Total Minutes − Downtime Minutes) / Total Minutes] × 100 and serial composite availability.\n3. Qualitative 4×4 Risk Assessment (NIST SP 800-30 & ISO/IEC 27005): Scoring Likelihood (1–4) × Impact (1–4) into Critical (12–16, <24h remediation), High (6–9, 7–14 days), Medium (4, 30–60 days), and Low (1–3) bands across Risks R01–R13.\n4. Empirical Incident Reconstruction: Separating verified DOJ/OCC/post-mortem facts from architectural lessons across AWS, Azure, and GCP.",
+            stepByStep:
+              "Eleven actionable recommendations (Chapter 12) organized into a 4-Phase Implementation Roadmap (Table 9):\n• Phase 1 — Immediate (0–30 Days): Enforce phishing-resistant FIDO2 MFA on root/admins, mandate IMDSv2, enable S3/Blob Block Public Access, lock down root accounts, and centralize logs (addresses R01, R03, R04, R08; KPI: 100% privileged MFA, 0 public buckets).\n• Phase 2 — Short-Term (30–90 Days): Deploy CSPM/CIS v8.1 guardrails, Checkov/tfsec IaC CI/CD scanning, immutable WORM cross-region backups, and synthetic multi-region SLA probes (addresses R02, R05, R08, R09, R13; KPI: >95% CIS compliance).\n• Phase 3 — Medium-Term (3–6 Months): Execute live Multi-AZ/Multi-Region DR drills, Zero Trust PrivateLink/mTLS, HSM-backed CMKs, and NIST SP 800-61 IR tabletop exercises (addresses R06, R07, R11, R12; KPI: Tested RTO < 15 min, 0 public DBs).\n• Phase 4 — Strategic (6–12 Months): Adopt portable Kubernetes/Terraform/Apache Iceberg abstractions, multi-cloud exit runbooks, and custom enterprise SLA negotiations (addresses R10, R11, R12).",
+            testingResults:
+              "Key Analytical, Risk Register, and Real-World Incident Findings:\n• SLA Benchmark Calculations: A 45-min AWS Multi-AZ EC2 outage yields 99.8958% uptime (10% credit); an 8-hr S3 outage yields 98.8889% uptime (25% credit). Only multi-zone/multi-region architectures qualify for 99.99%–99.999% tiers.\n• Risk Matrix Results (R01–R13): 5 Critical risks — R01 Data Breaches (4×4=16), R08 Misconfiguration (4×4=16), R03 Unauthorized Access (3×4=12), R04 Account Hijacking (3×4=12), R09 Malware & Ransomware (3×4=12); 7 High risks — R02 Data Loss (2×4=8), R11 Compliance Violations (2×4=8), R05 Insecure APIs (3×3=9), R13 Supply-Chain Attacks (3×3=9), R07 DDoS (2×3=6), R12 Service Outages (2×3=6), R10 Vendor Lock-In (3×2=6); 1 Medium risk — R06 Insider Threats (2×2=4).\n• Landmark Case Studies: (1) Capital One AWS Breach (July 2019): WAF SSRF -> IMDSv1 -> broad S3 role exposed 100M+ U.S. & 6M Canadian records (>$270M penalties/settlements); (2) AWS us-east-1 Outage (Dec 7, 2021): 7–9 hr NAT saturation & retry storm disrupted EC2/IAM/Route 53/Netflix/Slack; (3) Azure Cosmos DB ChaosDB (Aug 2021): auto-enabled Jupyter Notebook sandbox flaw exposed primary DB keys cross-tenant; (4) GCP Global Service Control Outage (June 12, 2025): blank policy field replicated via Spanner caused a ~3-hr global HTTP 503 crash loop across GCP, Workspace, Spotify & Discord.",
+            conclusion:
+              "Comparative evaluation confirms that cloud SLA protections depend strictly on customer deployment architecture, while Service Credits serve only as partial future invoice offsets rather than business continuity insurance. Security and availability failures stem from both tenant-side control-plane errors (Capital One) and hyperscaler global control-plane faults (AWS us-east-1 2021, Azure ChaosDB 2021, GCP Service Control 2025).\n\nAchieving resilient, compliant cloud operations requires honoring the Shared Responsibility Model across ISO/IEC 27001:2022, SOC 2 Type II, GDPR, PCI DSS v4.0.1, HIPAA, NIST CSF 2.0, and CIS Controls v8.1—combining Zero Trust identity, WORM immutable backups, static-stability multi-region DR, and automated synthetic SLA monitoring.",
+            references:
+              "1. Amazon Web Services (2025/2026). EC2, RDS, S3 & Master SLA Portals; Global Infrastructure; Security Documentation; Summary of AWS Service Event in US-EAST-1 (Dec 2021).\n2. Microsoft Corporation (2026). Azure Legal SLAs Summary; Cloud Security & Shared Responsibility; MSRC Update on Azure Cosmos DB ChaosDB (Aug 2021).\n3. Google Cloud (2025/2026). GCP SLAs (Compute Engine, Storage, Cloud SQL, Spanner, LB); Security Overview; Service Control Global API Outage Incident Report (June 12, 2025).\n4. NIST (2011, 2024). NIST SP 800-145 Definition of Cloud Computing; NIST Cybersecurity Framework (CSF) 2.0.\n5. ISO/IEC 27001:2022; AICPA SOC 2 Trust Services Criteria (2023); CIS Critical Security Controls v8.1 (2024).\n6. EU GDPR (2016/679); PCI DSS v4.0.1 (2024); U.S. HHS HIPAA Security Rule.\n7. OCC NR 2020-101 Capital One Civil Money Penalty (Aug 2020); Wiz Research ChaosDB Disclosure (Aug 2021)."
+          }
         },
         5: {
           id: 5,
@@ -672,6 +768,11 @@
               <tbody>
                 <tr><th>University</th><td>${escapeHtml(data.university.name)}</td></tr>
                 <tr><th>Student Name</th><td>${escapeHtml(data.student.name)}</td></tr>
+                ${
+                  data.student.enrollmentNumber
+                    ? `<tr><th>Enrollment Number</th><td>${escapeHtml(data.student.enrollmentNumber)}</td></tr>`
+                    : ""
+                }
                 <tr><th>Degree</th><td>${escapeHtml(data.student.degree)}</td></tr>
                 <tr><th>Semester</th><td>Semester ${escapeHtml(data.student.semester)}</td></tr>
                 <tr><th>Subject &amp; Code</th><td>${escapeHtml(data.student.subject)} (${escapeHtml(data.student.subjectCode)})</td></tr>
