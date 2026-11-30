@@ -753,23 +753,6 @@ textarea {
   line-height: 1.28;
 }
 
-.title-edit-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.title-edit-input {
-  flex: 1;
-  min-width: 240px;
-  padding: 8px 12px;
-  border: 1px solid var(--accent-600);
-  border-radius: var(--radius-md);
-  font-size: 1rem;
-  font-weight: 600;
-}
-
 .table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -932,30 +915,10 @@ textarea {
   font-style: italic;
 }
 
-.doc-editor-area {
-  width: 100%;
-  min-height: 130px;
-  padding: 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--text-primary);
-  resize: vertical;
-  line-height: 1.55;
-}
-
-.doc-editor-area:focus,
 .form-control:focus {
   outline: none;
   border-color: var(--accent-600);
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
-}
-
-.editor-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 10px;
 }
 
 /* Forms */
@@ -985,11 +948,6 @@ textarea {
 .form-hint {
   font-size: 0.78rem;
   color: var(--text-muted);
-}
-
-/* Edit Mode Controls Visibility */
-body:not(.edit-mode) .edit-only {
-  display: none !important;
 }
 
 /* Gallery & Diagrams */

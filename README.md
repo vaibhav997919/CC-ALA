@@ -17,12 +17,8 @@ A clean, responsive student project showcase website built exclusively with **HT
 ## Pages
 
 - `index.html` — Landing page with Hero introduction, **Explore My ALAs** smooth-scroll button, 5 ALA showcase cards, and About Student section
-- `ala1.html` — ALA 1: Cloud Service Deployment
-- `ala2.html` — ALA 2: Virtualization Implementation (editable title & content)
-- `ala3.html` — ALA 3: Cloud Security Analysis (Review Activity) (editable title & content)
-- `ala4.html` — ALA 4: Cloud Risk & SLA Evaluation (Industry Case Study) (editable title & content)
-- `ala5.html` — ALA 5: Cloud Performance Optimization & Auto-Scaling Analysis (editable title & content)
-
-## Author Edit Mode
-
-By default, visitors and faculty see a clean, read-only academic showcase. To populate or update project text, technologies, architecture diagrams, screenshots, deployment links, or PDF reports on any ALA page, click **Customize Content** (or **Edit Project Content** in the footer).
+- `ala1.html` — ALA 1: Cloud Service Deployment – ExamCloud
+- `ala2.html` — ALA 2: Virtualization Implementation
+- `ala3.html` — ALA 3: Cloud Security Analysis (Review Paper)
+- `ala4.html` — ALA 4: Cloud Risk & SLA Evaluation (Industry Case Study)
+- `ala5.html` — ALA 5: Cloud Performance Optimization & Auto-Scaling Analysis
