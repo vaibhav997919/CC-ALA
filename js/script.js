@@ -492,9 +492,26 @@
       const menuBtn = document.getElementById("mobileMenuBtn");
       const drawer = document.getElementById("mobileNavDrawer");
       if (menuBtn && drawer) {
+        const closeDrawer = () => {
+          drawer.classList.remove("open");
+          menuBtn.setAttribute("aria-expanded", "false");
+        };
         menuBtn.addEventListener("click", () => {
           const open = drawer.classList.toggle("open");
           menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+        drawer.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", closeDrawer);
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && drawer.classList.contains("open")) {
+            closeDrawer();
+          }
+        });
+        window.addEventListener("resize", () => {
+          if (window.innerWidth > 860 && drawer.classList.contains("open")) {
+            closeDrawer();
+          }
         });
       }
     }
@@ -816,7 +833,7 @@
 
       <section class="ala-hero-banner">
         <div class="ala-hero-header">
-          <div style="flex:1; min-width:250px;">
+          <div style="flex:1; min-width:0; width:100%;">
             <span class="ala-num-pill">Academic Learning Activity ${ala.id} of 5</span>
             <h1 class="ala-page-title" id="alaTitleHeading">ALA ${ala.id}: ${escapeHtml(ala.title)}</h1>
           </div>
@@ -1127,7 +1144,8 @@
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
           ${
             previewUrl
-              ? `<button type="button" class="btn btn-sm btn-navy js-pdf-dl">${ICONS.download}<span>Download PDF Report</span></button>`
+              ? `<a href="${escapeHtml(previewUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline">${ICONS.external}<span>Open PDF</span></a>
+                 <button type="button" class="btn btn-sm btn-navy js-pdf-dl">${ICONS.download}<span>Download PDF Report</span></button>`
               : ""
           }
         </div>
