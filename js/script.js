@@ -87,9 +87,9 @@
           ],
           deploymentUrl: "https://examcloud-015s.onrender.com/",
           sourceCodeUrl: "https://github.com/vaibhav997919/ExamCloud.git",
-          reportMode: "none",
-          reportFileName: "",
-          reportFileSize: 0,
+          reportMode: "local-file",
+          reportFileName: "reports/ala1.pdf",
+          reportFileSize: 2357534,
           hasDiagramImage: false,
           diagramFileName: "",
           screenshots: [],
@@ -122,23 +122,55 @@
         2: {
           id: 2,
           pageFile: "ala2.html",
-          title: "Virtualization Implementation",
+          title: "Virtualization Implementation – Oracle VirtualBox & Ubuntu Linux",
           officialBrief:
             "In this activity, each student will install and configure a virtual machine or container-based environment to understand the fundamentals of virtualization. They will demonstrate resource allocation (CPU, memory, storage) and isolation between multiple virtual instances. The implementation should showcase the creation, configuration, and execution of virtual environments. Students will submit the configuration details, source/setup files, and screenshots demonstrating successful virtualization, and upload them on the GMIU portal.",
           maxMarks: 10,
           startDate: "2026-08-16",
           endDate: "2026-11-30",
-          technologiesList: [],
+          technologiesList: [
+            "Oracle VirtualBox",
+            "Ubuntu 26.04.1 LTS",
+            "AMD-V / Nested Paging",
+            "KVM Paravirtualization",
+            "Windows 11 Host",
+            "AMD Ryzen 7 7700",
+            "VDI Virtual Storage",
+            "Linux CLI (lscpu, free, df)"
+          ],
           deploymentUrl: "",
           sourceCodeUrl: "",
-          reportMode: "none",
-          reportFileName: "",
-          reportFileSize: 0,
+          reportMode: "local-file",
+          reportFileName: "reports/ala2.pdf",
+          reportFileSize: 2184860,
           hasDiagramImage: false,
           diagramFileName: "",
           screenshots: [],
           resultImages: [],
-          content: {}
+          content: {
+            overview:
+              "A 19-page practical virtualization implementation report titled \"Implementation and Configuration of Multiple Virtual Machines Using Oracle VirtualBox and Ubuntu Linux.\"\n\nThe activity demonstrates end-to-end deployment, resource partitioning, in-guest verification, and filesystem isolation of two independent 64-bit Ubuntu 26.04.1 LTS virtual machines — VM1 (Ala) and VM2 (vm) — executing simultaneously atop the Oracle VirtualBox Type-2 hypervisor on a Windows 11 host powered by an AMD Ryzen 7 7700 8-Core Processor (16 logical CPUs) and 16 GB physical RAM.",
+            introduction:
+              "Across IaaS, PaaS, and SaaS cloud platforms, multi-tenancy and elastic provisioning rely fundamentally on hardware virtualization. A hypervisor (Virtual Machine Monitor / VMM) decouples guest operating systems from physical hardware by scheduling virtual CPUs (vCPUs), translating guest-physical addresses to host-physical memory, and encapsulating storage and network interfaces into discrete Virtual Machines (VMs).\n\nWhile public cloud data centers employ Type-1 bare-metal hypervisors (VMware ESXi, KVM/QEMU, Microsoft Hyper-V), Type-2 hosted hypervisors such as Oracle VirtualBox run atop a conventional host OS (Windows 11) to enable OS heterogeneity, isolated multi-node testing, and `.vdi` snapshot workflows without dual-booting.",
+            problemStatement:
+              "Dedicating a modern multi-core workstation exclusively to a single host operating system underutilizes CPU threads and RAM while preventing parallel cross-OS experimentation:\n• Single-OS & Utilization Bottleneck: Running one OS leaves 16-thread / 16 GB hardware under-partitioned and blocks simultaneous Linux-on-Windows labs.\n• Hardware Acceleration Prerequisites: Running 64-bit Ubuntu guests efficiently requires enabling AMD-V (SVM Mode) and Rapid Virtualization Indexing (Nested Paging) alongside KVM paravirtualization hints.\n• Tight Memory Sizing Sensitivity: Under-allocating RAM to modern GNOME desktops without swap space leaves minimal free headroom (e.g., 187 MiB available under 2048 MB vs. 1.2 GiB available under ~4096 MB).\n• Storage & Isolation Boundaries: Each guest must maintain separate virtual block storage (`Ala.vdi` / `/dev/sda2`) without host-mediated shared-folder leakage, while recognizing live-ISO `/cow` persistence caveats prior to disk boot.",
+            aimObjectives:
+              "• Hypervisor Deployment: Install and configure Oracle VirtualBox as a Type-2 hosted hypervisor on a Windows 11 host with AMD hardware virtualization support.\n• Multi-VM Provisioning: Create and configure two independent 64-bit Ubuntu 26.04.1 LTS virtual machines (VM1: `Ala` and VM2: `vm`) with explicit vCPU, RAM, and 25 GB virtual storage allocations.\n• Resource Inspection: Execute Linux diagnostic utilities (`lscpu`, `free -h`, `df -h`, `hostnamectl`) inside each guest to verify allocated virtual hardware against host capacity.\n• Filesystem Isolation Analysis: Create independent test directories and files (`~/Ala1_test/vm.txt` on VM1 and `~/Ala2_Test/vm2.txt` on VM2) with shared folders disabled to verify guest filesystem separation.\n• Concurrent Execution: Operate both virtual machines simultaneously on one physical host and verify distinct desktops, shell environments, systemd Machine IDs, and Boot IDs.",
+            technologies:
+              "• Host Workstation: Windows 11 (64-bit), AMD Ryzen 7 7700 8-Core Processor (16 logical CPUs, x86-64), 16 GB installed physical RAM, NTFS storage (`C:\\Users\\vaibh\\VirtualBox VMs`).\n• Type-2 Hypervisor & Acceleration: Oracle VirtualBox for Windows with AMD-V / SVM Enabled, Nested Paging, and KVM Paravirtualization (`full` virtualization).\n• Virtual Hardware Profile: VMSVGA graphics controller (16 MB VRAM), SATA AHCI disk controller (25.00 GB `.vdi` volumes), Intel PRO/1000 MT Desktop virtual NIC in NAT mode, and `VBoxGuestAdditions.iso`.\n• Guest OS & Kernel: Ubuntu 26.04.1 LTS (`ubuntu-26.04.1-desktop-amd64.iso`, 6.1 GB) running Linux kernel `7.0.0-30-generic` and GNU GRUB v2.14.\n• Linux Diagnostic & CLI Utilities: `lscpu`, `free -h`, `df -h`, `hostnamectl`, `mkdir`, `echo`, and `cat` inside GNOME Terminal.",
+            architecture:
+              "The implementation follows a four-layer Type-2 virtualization architecture:\n1. Physical Hardware Base: AMD Ryzen 7 7700 (8 cores / 16 logical threads with AMD-V/SVM), 16 GB physical RAM, host disk, and physical NIC.\n2. Host Operating System: Windows 11 (64-bit) managing host memory scheduling (~10 GB headroom retained) and NTFS storage.\n3. Hypervisor Layer (Oracle VirtualBox VMM): Schedules 2 combined guest vCPUs onto 16 host threads, isolates memory pages via Nested Paging, emulates virtual SATA/VMSVGA/NAT controllers, and enforces `Shared folders: None`.\n4. Guest Isolation Boundary: Hosts two independent guests side-by-side — VM1 (`Ala`: 1 vCPU, 2048 MB RAM / 1.9Gi usable, 25.00 GB `Ala.vdi`, NAT NIC) and VM2 (`vm`: 1 vCPU, ~4096 MB est. / 3.8Gi usable, 25 GB `/dev/sda2` at `/target`).",
+            methodology:
+              "• Host & Firmware Preparation: Verified AMD-V (SVM Mode) and Nested Paging support so 64-bit Ubuntu guests execute directly in hardware-assisted non-root mode with KVM paravirtualized timing hints.\n• Non-Oversubscribed Resource Partitioning: Allocated 1 vCPU per VM (2 of 16 host logical CPUs) and ~6 GB combined RAM (2048 MB to VM1, ~4096 MB to VM2) to prevent host starvation while comparing tight vs. comfortable desktop memory sizing.\n• Block-Level Storage Encapsulation: Provisioned independent 25 GB virtual disks mapped exclusively to each guest's virtual SATA controller without shared-block attachment or VirtualBox shared folders.\n• Transparent Evidence Audit: All commands, outputs, Machine IDs, and Boot IDs reported in the study map strictly to captured laboratory screenshots, with uncaptured steps (installer progress pages and explicit peer `ls` checks) openly documented in the Evidence Audit (GAP-03 through GAP-06).",
+            stepByStep:
+              "1. VirtualBox Installation: Installed Oracle VirtualBox on Windows 11 with host networking and USB filter drivers and verified Oracle VirtualBox Manager.\n2. VM1 (`Ala`) Provisioning: Created a new VM in `C:\\Users\\vaibh\\VirtualBox VMs` pointing to `ubuntu-26.04.1-desktop-amd64.iso`, configured Unattended Guest OS Installation (`vboxuser`, hostname `Ala`, domain `myguest.virtualbox.org`, Guest Additions ISO), and verified summary settings: 2048 MB Base Memory, 1 vCPU, legacy BIOS, and 25.00 GB `Ala.vdi` on SATA Port 0.\n3. VM2 (`vm`) Provisioning: Created a second independent Ubuntu 26.04.1 LTS virtual machine (`vm`) provisioned with 1 vCPU, ~4096 MB RAM (3.8Gi usable), and a 25 GB `/dev/sda2` partition.\n4. Boot & Diagnostic Verification: Booted via GNU GRUB 2.14 into Ubuntu 26.04.1 LTS desktops and executed `lscpu`, `free -h`, `df -h`, and `hostnamectl` in GNOME Terminal on both guests.\n5. Side-by-Side Execution & Isolation Test: Ran `vm [Running]` (left) and `Ala [Running]` (right) concurrently with `Shared folders: None`, creating `~/Ala1_test/vm.txt` (\"this is ubuntu vm practical\") on VM1 and `~/Ala2_Test/vm2.txt` (\"this is ubuntu VM2 - ALA2 virtualization practical\") on VM2 and verifying both with `cat`.",
+            testingResults:
+              "Verified diagnostic and multi-VM execution outcomes across both Ubuntu 26.04.1 LTS guests:\n• CPU Virtualization (`lscpu`): Both VM1 and VM2 reported `x86_64`, `CPU(s): 1` (1 socket, 1 core, 1 thread), `AMD Ryzen 7 7700 8-Core Processor`, `Hypervisor vendor: KVM`, `Virtualization type: full`, and `7599.82 BogoMIPS`.\n• Memory Partitioning (`free -h`): VM1 reported `1.9Gi` usable RAM (`1.7Gi` used / `187Mi` available under peak load; later `1.4Gi` used / `544Mi` available; `0B` swap). VM2 reported `3.8Gi` usable RAM (`2.6Gi` used, `1.2Gi` available, `0B` swap), confirming significantly healthier GNOME desktop headroom at ~4 GB.\n• Virtual Storage (`df -h`): VM1 attached `Ala.vdi` (Normal, 25.00 GB SATA Port 0) alongside live-ISO `/dev/sr0` (6.1G) and `/cow` (982M); VM2 verified `/dev/sda2` at 25G capacity (`6.1G` used, `18G` available, 27% utilization) mounted at `/target`.\n• Simultaneous Execution & Identity (`hostnamectl`): Both VMs operated concurrently on Linux kernel `7.0.0-30-generic` (`Virtualization: oracle`) with distinct systemd Machine IDs (`f2536c3dbc924589a5520cf2cc805c28` on VM1 vs. `074b301322e4465da0758276b5e4ab1c` on VM2) and distinct Boot IDs (`46d18c9c...` vs. `532d8390...`).\n• Filesystem Isolation: Independent file creation/reading succeeded inside each guest with `Shared folders: None` (direct cross-VM `ls` check noted as GAP-06; live-session `/cow` persistence caveat documented).",
+            conclusion:
+              "The practical implementation successfully verified end-to-end deployment, heterogeneous CPU/RAM/storage allocation, hardware-assisted KVM paravirtualization, and concurrent side-by-side operation of two isolated Ubuntu 26.04.1 LTS virtual machines (`Ala` and `vm`) using Oracle VirtualBox on Windows 11.\n\nThe observations highlight core virtualization principles directly applicable to public cloud Infrastructure-as-a-Service (AWS EC2, Google Compute Engine, Azure VMs): hardware consolidation, OS heterogeneity, fault/filesystem isolation via encapsulated virtual disks, DevSecOps sandboxing, live migration readiness, and practical trade-offs around Type-2 host overhead and guest memory sizing.",
+            references:
+              "[1] Oracle Corporation, \"Oracle VirtualBox User Manual (Chapter 1: First Steps & Chapter 3: Configuring Virtual Machines).\" https://www.virtualbox.org/manual/\n[2] Canonical Ltd., \"Ubuntu Desktop Installation Guide & Official Documentation.\" https://ubuntu.com/tutorials/install-ubuntu-desktop\n[3] Canonical Ltd., \"Ubuntu Manpages: lscpu(1), free(1), df(1), hostnamectl(1).\" https://manpages.ubuntu.com/\n[4] Microsoft Corporation, \"Enable Virtualization on Windows 11 PCs.\" https://support.microsoft.com/en-us/windows/enable-virtualization-on-windows-11-pcs-c5578302-6e43-4b4b-a449-8ced115f58e1\n[5] R. Buyya, C. Vecchiola, and S. T. Selvi, Mastering Cloud Computing: Foundations and Applications Programming. Morgan Kaufmann / McGraw Hill, 2013.\n[6] A. S. Tanenbaum and H. Bos, Modern Operating Systems, 4th ed. Pearson Education, 2014 (Chapter 7: Virtualization and the Cloud)."
+          }
         },
         3: {
           id: 3,
@@ -161,9 +193,9 @@
           ],
           deploymentUrl: "",
           sourceCodeUrl: "",
-          reportMode: "none",
-          reportFileName: "",
-          reportFileSize: 0,
+          reportMode: "local-file",
+          reportFileName: "reports/ala3.pdf",
+          reportFileSize: 3015292,
           hasDiagramImage: false,
           diagramFileName: "",
           screenshots: [],
@@ -214,9 +246,9 @@
           ],
           deploymentUrl: "",
           sourceCodeUrl: "",
-          reportMode: "none",
-          reportFileName: "",
-          reportFileSize: 0,
+          reportMode: "local-file",
+          reportFileName: "reports/ala4.pdf",
+          reportFileSize: 2309495,
           hasDiagramImage: false,
           diagramFileName: "",
           screenshots: [],
@@ -255,17 +287,49 @@
           maxMarks: 10,
           startDate: "2026-10-02",
           endDate: "2026-11-30",
-          technologiesList: [],
+          technologiesList: [
+            "AWS EC2 ASG & ELB (ALB/NLB)",
+            "Azure VMSS & Monitor",
+            "Google Cloud MIG & Monitoring",
+            "Amazon CloudWatch",
+            "Prometheus & Grafana",
+            "Redis In-Memory Cache",
+            "CDN Edge Offloading & WAF",
+            "Edge-Fog-Cloud Architecture"
+          ],
           deploymentUrl: "",
           sourceCodeUrl: "",
-          reportMode: "none",
-          reportFileName: "",
-          reportFileSize: 0,
+          reportMode: "local-file",
+          reportFileName: "reports/ala5.pdf",
+          reportFileSize: 2425207,
           hasDiagramImage: false,
           diagramFileName: "",
           screenshots: [],
           resultImages: [],
-          content: {}
+          content: {
+            overview:
+              "A 36-page research-oriented technical study titled \"Cloud Performance Optimization & Auto-Scaling Analysis: A Research-Oriented Technical Study on Load Balancing Algorithms, Elastic Scaling Mechanisms, Observability Platforms, Edge-Fog Integration, and Cost-Performance Trade-Offs.\"\n\nThe report investigates Layer 4 and Layer 7 load balancing, horizontal and predictive auto-scaling across AWS, Microsoft Azure, and Google Cloud, closed-loop observability via CloudWatch, Azure Monitor, Google Cloud Monitoring, Prometheus, and Grafana, and three-tier Edge-Fog-Cloud integration. To ground theory in engineering trade-offs, it evaluates a hypothetical 24-hour 'ShopSphere' e-commerce workload across 1,000, 5,000, and 10,000 concurrent users—demonstrating sub-165 ms average latency (250 ms SLA), +24.0 percentage-point higher CPU utilization (34.8% -> 58.8%), and an estimated 55.0% monthly cost reduction ($3,388 -> $1,526/month).",
+            introduction:
+              "Simply migrating enterprise workloads to AWS, Microsoft Azure, or Google Cloud does not guarantee low latency, resilience, or FinOps efficiency. Uncalibrated deployments suffer from either under-provisioning—causing CPU run-queue saturation, HTTP 503/504 timeouts, and SLA breaches—or static over-provisioning, leaving peak-sized fleets at 10%–15% utilization off-peak.\n\nCloud performance optimization addresses this via closed-loop feedback uniting eight core metrics (CPU utilization, memory/OOM risk, network RTT, throughput/Little's Law, p95 response time, availability 'nines', scalability, and reliability MTBF/MTTR) across four coordinated planes: Edge/CDN/WAF, elastic load-balanced compute, Redis/DB data acceleration, and telemetry-driven FinOps control.",
+            problemStatement:
+              "Modern variable-traffic cloud systems face four recurring performance and economic failure modes:\n• Static Provisioning Trade-Off: Peak-sized static clusters (17 instances 24/7) incur 65.2% idle waste ($3,388/month), whereas under-sized clusters (4 instances) saturate thread queues (>2,900 ms response time) during flash sales.\n• Reactive Cold-Start Lag: Pure threshold policies lag abrupt bursts by the sum of metric aggregation intervals, VM/container boot delays (45–150 s for VMs vs. 10–30 s for containers), and application warm-up.\n• Stateful Tier Bottlenecks: Scaling stateless app nodes horizontally without caching or connection pooling exhausts relational DB sockets and Primary write locks.\n• WAN Latency & EDoS Exposure: Backhauling uncached static payloads or raw IoT streams inflates RTT and egress bills, while unmitigated Layer 7 DDoS/bot bursts can trigger runaway auto-scaling charges (Economic Denial of Sustainability).",
+            aimObjectives:
+              "• Load Balancing Comparison: Analyze Round Robin, Weighted Round Robin, Least Connections, IP Hash, Random (Power of Two Choices), Layer 7 ALB, and Layer 4 NLB across OSI layers and workloads.\n• Elastic Scaling Evaluation: Compare horizontal vs. vertical scaling, threshold/target-tracking, predictive ML, and scheduled policies, cooldown stabilization, graceful connection draining, and native AWS/Azure/GCP autoscalers.\n• Observability Architecture: Contrast push-based native stores (Amazon CloudWatch, Azure Monitor/KQL, Google Cloud Monitoring/MQL) with pull-based CNCF Prometheus scraping and Grafana federated dashboards.\n• Analytical E-Commerce Case Study: Evaluate 'ShopSphere' across Normal (1,000 users / 320 RPS), High (5,000 / 1,600 RPS), and Peak (10,000 / 3,200 RPS) regimes against fixed provisioning baselines.\n• Reference Blueprint & Edge-Fog Integration: Design a 10-component Multi-AZ scalable architecture, compare Tier-1 Edge, Tier-2 Fog, and Tier-3 Cloud latency/trade-offs, and establish 12 engineering recommendations.",
+            technologies:
+              "• Load Balancing Tier: Layer 7 Application Load Balancers (TLS 1.3 termination, path/host routing, `/healthz` probes, WAF integration) and Layer 4 Network Load Balancers (sub-ms kernel datapaths, millions of RPS).\n• Native & Container Auto-Scalers: AWS EC2 Auto Scaling / ASGs (Target Tracking, Step, Scheduled, Predictive ML, Warm Pools), Azure VM Scale Sets (VMSS + Predictive Autoscale), Google Cloud Managed Instance Groups (MIG multi-signal policies + initialization windows), and Kubernetes HPA / VPA / Karpenter.\n• Cloud & Cloud-Native Observability: Amazon CloudWatch (1s/1m/5m metrics, Logs Insights), Azure Monitor (AMA, KQL, Application Insights), Google Cloud Monitoring (Ops Agent, PromQL/MQL, OpenTelemetry), Prometheus (HTTP `/metrics` TSDB + Alertmanager), and Grafana (multi-source RED/SLO dashboards).\n• Caching, Data & Edge/Fog Stack: Anycast GeoDNS, CDN Edge PoPs, Inline WAF, Multi-AZ Distributed Redis Cluster, ACID Relational Primary + Read Replicas + PgBouncer/RDS Proxy, and Edge (<5 ms) / Fog MEC (5–25 ms) gateways.",
+            architecture:
+              "Chapter 9 and Chapter 10 synthesize a 10-component Multi-AZ e-commerce reference architecture ('ShopSphere') paired with a three-tier Edge-Fog-Cloud continuum:\n1. Edge & Security Plane: Cloud Anycast GeoDNS resolves clients to nearest CDN PoPs (offloading 65% of static asset requests), while inline WAF enforces OWASP Top 10 rules and bot rate limits.\n2. Elastic Compute Plane (AZ-1 & AZ-2): Multi-AZ Layer 7 ALB terminates TLS 1.3 and routes clean origin traffic across 3–20 stateless 4 vCPU / 16 GB RAM nodes managed by Target-Tracking (65%–70% CPU) + Predictive auto-scaling.\n3. Data Acceleration Plane: Distributed Multi-AZ Redis caches sessions, carts, and hot catalog JSON (<2 ms, >85% hit ratio), while PgBouncer/RDS Proxy protects the Multi-AZ Primary DB and Read Replicas handle catalog search.\n4. Closed-Loop Control & Edge-Fog Continuum: CloudWatch/Prometheus/Grafana telemetry drives scale-out/graceful draining (30–60 s), while Edge (<5 ms) and Fog/MEC tiers (5–25 ms) perform local filtering and stream aggregation before Tier-3 Cloud analytics (50–150+ ms).",
+            methodology:
+              "The study combines comparative platform synthesis across AWS/Azure/GCP/CNCF documentation with an explicitly labeled hypothetical 24-hour analytical model (no live cloud load benchmark executed):\n• Workload & Node Assumptions: Each stateless 4 vCPU / 16 GB node sustains ~200 RPS at ~70% CPU; after 65% CDN static offload, each active shopper generates 0.32 origin RPS.\n• 24-Hour Diurnal Cycle: 12h Normal (1,000 users / 320 RPS), 8h High (5,000 users / 1,600 RPS), and 4h Peak flash sale (10,000 users / 3,200 RPS) evaluated against avg response time <= 200 ms, p95 <= 250 ms, and <0.1% 5xx targets.\n• Provisioning & FinOps Cost Model (730 hrs/month): Benchmarks Under-Provisioned Fixed (4 nodes) and Peak-Sized Fixed (17 nodes at $0.20/hr On-Demand = $146/mo each) against Auto-Scaled Elastic (3 Reserved baseline nodes at $102/mo + 4.67 avg burst On-Demand/Spot nodes at $0.18/hr, plus elastic DB replicas and CDN offload).",
+            stepByStep:
+              "Iterative 6-phase performance engineering workflow (Ch. 6) and 10-step end-to-end request pipeline (Ch. 9):\n1. Baseline SLOs & Unified Telemetry: Define p50/p95/p99 latency and error-budget SLOs; collect host, ALB, cache, and DB connection telemetry via CloudWatch/Cloud Monitoring and Prometheus/Grafana.\n2. Offload Static & Read-Heavy Workloads: Cache images/JS/CSS at CDN PoPs (65% origin reduction) and deploy cache-aside Multi-AZ Redis (>85% hit ratio) for hot product and session reads.\n3. Decouple Stateless Compute & Protect Databases: Package immutable container/baked images, place PgBouncer/RDS Proxy in front of relational primaries, and route read-heavy queries to auto-scaled Read Replicas.\n4. Tune Hybrid Auto-Scaling & Draining: Combine ML predictive/scheduled pre-warming (15 min before flash sales) with multi-signal target tracking (65%–70% CPU + RPS/queue depth), initialization exclusion windows, 300s+ scale-in cooldowns, and 30–60 s ALB connection draining.\n5. Enforce FinOps & Chaos Validation: Blend 1-yr/3-yr Reserved baseline capacity with Spot burst nodes, set strict max-instance EDoS caps and budget alarms, and validate scale-out under staged load and AZ failover tests.",
+            testingResults:
+              "Analytical evaluation findings across ShopSphere workload regimes and provisioning models (Tables 5, 6, 8, and 10):\n• Normal Load (1,000 users / 320 origin RPS): 3 instances across 2 AZs, 46% CPU, 52% RAM, 88% Redis hit rate, 24 ms network latency, 94 ms avg response time.\n• High Load (5,000 users / 1,600 origin RPS): Scales 3 -> 9 instances in ~48 s using pre-baked images, 71% CPU, 68% RAM, 86% Redis hit rate + 1 DB read replica (~224 read q/s), 130 ms avg response time.\n• Peak Flash Sale (10,000 users / 3,200 origin RPS + >5,900 static CDN RPS): Predictive pre-warming + target tracking scales to 17 instances (~52 s scale time), 73% CPU, 74% RAM, 85% Redis hit rate + 2 DB read replicas, holding 164 ms avg response time (within the 250 ms SLA).\n• Strategy & Cost Comparison: Under-Provisioned Fixed (4 nodes) collapses to >2,900 ms with 504 timeouts at peak. Peak-Sized Fixed (17 nodes) achieves 160 ms at peak but drops to 14% off-peak CPU (34.8% 24h weighted CPU, $3,388/month). Auto-Scaled Elastic (3–17 nodes, avg 7.67) raises 24h time-weighted CPU utilization to 58.8% (+24.0 percentage points) and cuts total monthly cost by 55.0% to $1,526/month ($22,344 annual savings).",
+            conclusion:
+              "Cloud performance optimization is a foundational architectural discipline rather than post-deployment tuning. Static infrastructure forces an unsustainable compromise between paying for 65.2% idle peak capacity or suffering severe latency collapse during traffic bursts.\n\nBy uniting Layer 4/7 load balancing, hybrid predictive and target-tracking auto-scaling, high-resolution observability (CloudWatch, Azure Monitor, Google Cloud Monitoring, Prometheus, and Grafana), multi-tier CDN/Redis caching, and Edge/Fog regional offloading, cloud systems achieve sub-250 ms responsiveness under 10x traffic surges while cutting monthly OpEx by 55.0%. Twelve codified best practices (Chapter 13) provide an immediately actionable blueprint toward autonomous, OpenTelemetry-native, cost-aware elasticity.",
+            references:
+              "Selected Verified References (18 IEEE citations in Chapter 16):\n[1]–[5] AWS Documentation: Amazon EC2 Auto Scaling, Elastic Load Balancing, Amazon CloudWatch, Performance Efficiency Pillar, and Cost Optimization Pillar.\n[6]–[8] Microsoft Learn: Azure Virtual Machine Scale Sets Autoscale, Azure Monitor Autoscale, and Predictive Autoscale.\n[9]–[11] Google Cloud Docs: Compute Engine MIG Autoscaling, Load Balancing & Scaling, and Cloud Monitoring.\n[12]–[14] CNCF & Grafana Labs: Kubernetes Horizontal Pod Autoscaling (HPA), Prometheus Overview, and Grafana Documentation.\n[15] C. Qu, R. N. Calheiros, and R. Buyya, \"Auto-scaling Web Applications in Clouds: A Taxonomy and Survey,\" ACM Computing Surveys, vol. 51, no. 4, Art. 73, Jul. 2018.\n[16] T. Lorido-Botran, J. Miguel-Alonso, and J. A. Lozano, \"A Review of Auto-scaling Techniques for Elastic Applications in Cloud Environments,\" J. Grid Computing, vol. 12, no. 4, Dec. 2014.\n[17] W. Shi et al., \"Edge Computing: Vision and Challenges,\" IEEE IoT Journal, vol. 3, no. 5, Oct. 2016.\n[18] F. Bonomi et al., \"Fog Computing and Its Role in the Internet of Things,\" Proc. ACM MCC '12, Aug. 2012."
+          }
         }
       }
     };

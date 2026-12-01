@@ -18,7 +18,7 @@ A clean, responsive student project showcase website built exclusively with **HT
 
 - `index.html` — Landing page with Hero introduction, **Explore My ALAs** smooth-scroll button, 5 ALA showcase cards, and About Student section
 - `ala1.html` — ALA 1: Cloud Service Deployment – ExamCloud
-- `ala2.html` — ALA 2: Virtualization Implementation
+- `ala2.html` — ALA 2: Virtualization Implementation – Oracle VirtualBox & Ubuntu Linux
 - `ala3.html` — ALA 3: Cloud Security Analysis (Review Paper)
 - `ala4.html` — ALA 4: Cloud Risk & SLA Evaluation (Industry Case Study)
 - `ala5.html` — ALA 5: Cloud Performance Optimization & Auto-Scaling Analysis
