@@ -28,7 +28,7 @@
       '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
   };
 
-  // Consistent 13 content sections (+ Title/Header #1 = 14 requested items per ALA page)
+  // Consistent 12 content sections (+ Title/Header #1 = 13 items per ALA page)
   const SHOWCASE_SECTIONS = [
     { key: "overview", label: "Project Overview", kind: "text" },
     { key: "introduction", label: "Introduction", kind: "text" },
@@ -38,7 +38,6 @@
     { key: "architecture", label: "System Architecture / Design", kind: "diagram" },
     { key: "methodology", label: "Implementation Methodology", kind: "text" },
     { key: "stepByStep", label: "Step-by-Step Implementation", kind: "text" },
-    { key: "screenshots", label: "Project Screenshots", kind: "screenshots" },
     { key: "testingResults", label: "Testing and Results", kind: "results" },
     { key: "conclusion", label: "Conclusion", kind: "text" },
     { key: "references", label: "References", kind: "text" },
@@ -92,7 +91,6 @@
           reportFileSize: 2357534,
           hasDiagramImage: false,
           diagramFileName: "",
-          screenshots: [],
           resultImages: [],
           content: {
             overview:
@@ -145,7 +143,6 @@
           reportFileSize: 2184860,
           hasDiagramImage: false,
           diagramFileName: "",
-          screenshots: [],
           resultImages: [],
           content: {
             overview:
@@ -198,7 +195,6 @@
           reportFileSize: 3015292,
           hasDiagramImage: false,
           diagramFileName: "",
-          screenshots: [],
           resultImages: [],
           content: {
             overview:
@@ -251,7 +247,6 @@
           reportFileSize: 2309495,
           hasDiagramImage: false,
           diagramFileName: "",
-          screenshots: [],
           resultImages: [],
           content: {
             overview:
@@ -304,7 +299,6 @@
           reportFileSize: 2425207,
           hasDiagramImage: false,
           diagramFileName: "",
-          screenshots: [],
           resultImages: [],
           content: {
             overview:
@@ -623,11 +617,9 @@
                 .join("")
             : `<span class="tech-tag muted">Technologies: To be documented</span>`;
 
-        // Find preview image: first uploaded screenshot or architecture diagram
+        // Find preview image from architecture diagram if provided
         let previewImg = null;
-        if (ala.screenshots && ala.screenshots.length > 0) {
-          previewImg = await getAsset(`ala${id}-shot-${ala.screenshots[0].id}`);
-        } else if (ala.hasDiagramImage) {
+        if (ala.hasDiagramImage) {
           previewImg = await getAsset(`ala${id}-diagram`);
         }
 
@@ -960,8 +952,6 @@
         renderTechnologiesSection(card, num, sec, ala);
       } else if (sec.kind === "diagram") {
         await renderDiagramSection(card, num, sec, ala);
-      } else if (sec.kind === "screenshots") {
-        await renderGallerySection(card, num, sec.label, ala, "screenshots");
       } else if (sec.kind === "results") {
         await renderResultsSection(card, num, sec, ala);
       } else if (sec.kind === "pdf") {
@@ -1059,55 +1049,6 @@
         Lightbox.open([{ src: imgEl.src, caption: ala.diagramFileName || sec.label }], 0);
       });
     }
-  }
-
-  async function renderGallerySection(card, num, label, ala, listField) {
-    const list = ala[listField] || [];
-    const prefix = listField === "resultImages" ? `ala${ala.id}-res-` : `ala${ala.id}-shot-`;
-    const items = [];
-    for (const meta of list) {
-      const src = await getAsset(prefix + meta.id);
-      if (src) items.push({ ...meta, src });
-    }
-
-    card.innerHTML = `
-      <div class="doc-section-header">
-        <h2 class="doc-section-title">
-          <span class="section-index-badge">${num}</span>
-          <span>${escapeHtml(label)}</span>
-        </h2>
-      </div>
-      ${
-        items.length > 0
-          ? `<div class="gallery-grid">
-              ${items
-                .map(
-                  (item, index) => `
-                <div class="gallery-item">
-                  <button type="button" class="gallery-thumb-btn js-open-lb" data-idx="${index}" title="Click to view full size">
-                    <img src="${item.src}" alt="${escapeHtml(item.caption || item.fileName)}" />
-                  </button>
-                  <div class="gallery-item-body">
-                    <div class="gallery-caption-text">${escapeHtml(item.caption || item.fileName)}</div>
-                  </div>
-                </div>
-              `
-                )
-                .join("")}
-            </div>`
-          : `<div class="doc-placeholder">No screenshots added for ALA ${ala.id} yet.</div>`
-      }
-    `;
-
-    card.querySelectorAll(".js-open-lb").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const idx = Number(btn.getAttribute("data-idx"));
-        Lightbox.open(
-          items.map((s) => ({ src: s.src, caption: s.caption || s.fileName })),
-          idx
-        );
-      });
-    });
   }
 
   async function renderResultsSection(card, num, sec, ala) {
